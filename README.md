@@ -2,7 +2,9 @@
 
 一个可以自己“种树”、把链接或分享图发给朋友、让朋友在树上留下封存祝福的圣诞小站。
 
-> 线上部署见 [DEPLOY.md](./DEPLOY.md)：Cloudflare 承担公网入口，账号与留言保存在家里的 NAS。
+**线上地址：https://tree.yiban.win**
+
+> 线上部署见 [DEPLOY.md](./DEPLOY.md)：Cloudflare Pages 承担公网入口，账号、树和留言保存在家里的 NAS 上。
 
 ## 本地预览
 
@@ -60,6 +62,11 @@ data/db.json           本地数据（首次运行自动生成）
 
 停止服务后删除 `data/db.json`，再启动即可重新生成演示账号和示例树。
 
-## 之后要上线时
+## 线上部署
 
-正式部署使用 Docker + Cloudflare Tunnel，数据卷挂载在 NAS 的 `/opt/noel-tree/data`。详细步骤、备份和 Pages 边缘代理配置见 [DEPLOY.md](./DEPLOY.md)。
+- 公网入口：Cloudflare Pages（`noel-tree-3jh.pages.dev`），自定义域名 `tree.yiban.win`
+- 运行层：NAS 上 Docker 的 `noel-tree`，只监听 `127.0.0.1:4380`
+- 数据：`/opt/noel-tree/data/db.json`，bind mount 到容器 `/app/data`
+- 边缘到 NAS：Pages 的 `pages-proxy/_worker.js` -> Tunnel `tree-origin.0110330.xyz` -> NAS
+
+更新 NAS 应用用 `docker compose up -d --build`；Pages 只负责代理，应用代码变化不需要重新部署 Pages。详细步骤、备份和排障见 [DEPLOY.md](./DEPLOY.md)。

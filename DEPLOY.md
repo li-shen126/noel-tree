@@ -1,57 +1,76 @@
 # Deploy
 
-The app is a small Express server with a JSON database. The database stays on
-the home NAS; the public edge is Cloudflare.
+The app is an Express server with a JSON database. Accounts, trees, sessions
+and wishes live on the home NAS. Cloudflare Pages is the public edge and
+proxies requests to the NAS; the NAS remains the only datastore.
 
 ## Architecture
 
 ```text
 browser
-  -> https://tree.yiban.win
-  -> Cloudflare Pages advanced worker  (optional edge proxy)
+  -> https://tree.yiban.win              (Cloudflare Pages, custom domain)
+  -> Pages advanced worker                (_worker.js proxy)
   -> https://tree-origin.0110330.xyz
-  -> Cloudflare Tunnel (cloudflared)
-  -> http://127.0.0.1:4380 on the NAS (Docker)
-  -> /app/data/db.json (host bind mount)
+  -> Cloudflare Tunnel (cf-tunnel)
+  -> http://127.0.0.1:4380 on the NAS     (Docker: noel-tree)
+  -> /opt/noel-tree/data/db.json          (bind mount)
 ```
 
-If the Pages project cannot be created with the available Cloudflare token, the
-same tunnel can serve `tree.yiban.win` directly. Only the first hop changes.
+`tree.yiban.win` must be a proxied CNAME to `noel-tree-3jh.pages.dev`.
+`tree-origin.0110330.xyz` is a proxied CNAME to the tunnel UUID
+`48444fb8-3556-462d-8896-4fa71548d704.cfargotunnel.com`.
 
-## NAS
+## NAS app
 
-The NAS runs Debian 12 and Docker. The app is deployed under `/opt/noel-tree`:
+The NAS runs Debian 12 and Docker. The app lives under `/opt/noel-tree`:
 
 ```bash
-sudo mkdir -p /opt/noel-tree
-# upload/extract the release archive here
 cd /opt/noel-tree
 sudo docker compose up -d --build
 sudo docker compose ps
 curl -fsS http://127.0.0.1:4380/health
 ```
 
-The container listens only on `127.0.0.1:4380`; it is not exposed to the LAN.
-`./data` is bind-mounted to `/app/data`, so accounts, sessions and messages
-survive container rebuilds.
+The container listens only on `127.0.0.1:4380`, is `restart: unless-stopped`,
+and stores the JSON database in `/opt/noel-tree/data` (bind mount to
+`/app/data`). Docker is enabled at boot.
+
+### Updating the app
+
+Upload the changed application files to `/opt/noel-tree`, then:
+
+```bash
+cd /opt/noel-tree
+sudo docker compose up -d --build
+```
+
+The Pages worker only changes when the proxy itself changes. To redeploy Pages:
+
+```bash
+CLOUDFLARE_EMAIL='...' CLOUDFLARE_API_KEY='...' CLOUDFLARE_ACCOUNT_ID='489bd2d9e2639cdbd0c8fba280a0efd9' \
+  npx wrangler@4.42.0 pages deploy pages-proxy \
+  --project-name=noel-tree --branch=main --commit-dirty=true
+```
 
 ### Backup / restore
 
 ```bash
-# backup
-sudo tar -czf /root/noel-data-$(date +%F).tgz -C /opt/noel-tree data
+# backup (database + app files)
+sudo tar -czf /opt/noel-tree/backup-$(date +%Y%m%d-%H%M).tar.gz \
+  -C /opt/noel-tree data server.js lib/db.js views public
 
 # restore
 sudo docker compose stop
-sudo tar -xzf /root/noel-data-YYYY-MM-DD.tgz -C /opt/noel-tree
+sudo tar -xzf /opt/noel-tree/backup-YYYYMMDD-HHMM.tar.gz -C /opt/noel-tree
 sudo docker compose start
 ```
 
-The file is JSON, so it can also be copied while the container is stopped.
+The database is plain JSON (`data/db.json`), so it can also be copied while the
+container is stopped.
 
 ## Tunnel
 
-The existing `/opt/cloudflared/config.yml` should contain:
+`/opt/cloudflared/config.yml` contains the NAS services:
 
 ```yaml
 ingress:
@@ -61,37 +80,36 @@ ingress:
     service: http://127.0.0.1:8091
   - hostname: tree-origin.0110330.xyz
     service: http://127.0.0.1:4380
-  - hostname: tree.yiban.win
-    service: http://127.0.0.1:4380
   - service: http_status:404
 ```
 
-Create proxied DNS records:
+The `tree.yiban.win` hostname is intentionally **not** used as the tunnel
+hostname: it points at Pages, and Pages proxies to the origin. This keeps the
+public hostname on Cloudflare Pages while all writes still hit the NAS.
 
-- `tree-origin.0110330.xyz` CNAME -> `<tunnel-id>.cfargotunnel.com`
-- `tree.yiban.win` CNAME -> `<tunnel-id>.cfargotunnel.com` (or to
-  `tree-origin.0110330.xyz`)
-
-Both must be **proxied** (orange cloud). Restart the tunnel container after
-editing the config:
+After editing the tunnel config:
 
 ```bash
 sudo docker restart cf-tunnel
 ```
 
-## Cloudflare Pages (optional edge proxy)
+## Cloudflare Pages
 
-The `pages/` folder is a Pages advanced-mode project. In the Cloudflare
-dashboard:
+- Project: `noel-tree` (`noel-tree-3jh.pages.dev`)
+- Mode: Direct Upload / advanced worker
+- Source directory: `pages-proxy`
+- Production branch: `main`
+- Environment: `NOEL_ORIGIN=https://tree-origin.0110330.xyz` (the worker
+  defaults to this value)
+- Custom domain: `tree.yiban.win`
 
-1. Workers & Pages -> Create -> Pages -> Connect to Git -> `li-shen126/noel-tree`.
-2. Root directory: `pages`; framework preset: none; build command: empty;
-   output directory: `.`.
-3. Environment variable: `ORIGIN=https://tree-origin.0110330.xyz`.
-4. Deploy, then add custom domain `tree.yiban.win`.
+`pages-proxy/_worker.js` forwards the method, body, headers, cookies and
+`X-Forwarded-Host` to the NAS origin. That is what lets the origin generate
+share links and QR codes with the public hostname.
 
-The worker forwards methods, bodies, headers and cookies to the NAS origin.
-Sessions and messages are still only on the NAS.
+Create the Pages project and custom domain through the API/dashboard, then
+create the proxied CNAME `tree` -> `noel-tree-3jh.pages.dev`. Wait for the
+Pages certificate to become active before testing.
 
 ## Environment
 
@@ -99,15 +117,21 @@ Sessions and messages are still only on the NAS.
 | --- | --- | --- |
 | `PORT` | `4380` | Express listen port |
 | `DATA_DIR` | `./data` | JSON DB directory |
-| `PUBLIC_BASE_URL` | request host | Absolute share URLs / QR codes |
+| `PUBLIC_BASE_URL` | request host | Optional fixed absolute URL for share links |
 | `TZ` | `Asia/Shanghai` | Christmas reveal time |
 
-`PUBLIC_BASE_URL` should be `https://tree.yiban.win` in production.
+`PUBLIC_BASE_URL` can stay empty in production: the Pages worker sets
+`X-Forwarded-Host: tree.yiban.win`, so share links and QR codes use the public
+domain automatically.
 
 ## Notes
 
 - The demo account (`demo` / `demo1234`) and `/t/demo` are seeded only when the
   database is empty. Delete `data/db.json` before first production start if
   you do not want the demo content.
-- The site is intentionally server-rendered. Do not point Pages at static
-  assets only; the origin must be reachable over the tunnel.
+- The site is intentionally server-rendered. Pages is a proxy, not a static
+  export; the origin must stay reachable over the tunnel.
+- A user becomes the owner after creating the first tree. The owner can create
+  more trees; ownership is checked per tree.
+- Wishes are only shown to the tree owner after `revealAt` (December 25,
+  00:00, Asia/Shanghai). Public tree pages never render the message bodies.
