@@ -114,6 +114,8 @@ function viewTree(req, tree) {
     countdown: countdownParts(tree.revealAt),
     shareUrl: treeUrl(req, tree),
     shareImage: `/t/${tree.slug}/share.png`,
+    ogUrl: treeUrl(req, tree),
+    ogImage: `${treeUrl(req, tree)}/share.png`,
     theme: THEMES[tree.theme] ?? THEMES.classic,
     status,
   }

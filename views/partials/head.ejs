@@ -10,7 +10,9 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="<%= title %> · Noël" />
   <meta property="og:description" content="<%= description || '把祝福挂上圣诞树，在圣诞夜之前，好好封存。' %>" />
-  <meta property="og:image" content="/images/og-tree.svg" />
+  <meta property="og:url" content="<%= typeof ogUrl !== 'undefined' ? ogUrl : '' %>" />
+  <meta property="og:image" content="<%= typeof ogImage !== 'undefined' ? ogImage : '/images/og-tree.svg' %>" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
