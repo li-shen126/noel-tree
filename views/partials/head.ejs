@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#061614" />
+  <meta name="color-scheme" content="dark" />
+  <title><%= title %> · Noël</title>
+  <meta name="description" content="<%= description || '写下只有圣诞夜才会被点亮的祝福。创建属于你的圣诞树，分享给朋友，让每一句话都被好好封存。' %>" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="<%= title %> · Noël" />
+  <meta property="og:description" content="<%= description || '把祝福挂上圣诞树，在圣诞夜之前，好好封存。' %>" />
+  <meta property="og:image" content="/images/og-tree.svg" />
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>

@@ -1,0 +1,65 @@
+<%- include('partials/head', { title, description: mode === 'login' ? '回到你的圣诞树。' : '用昵称和密码，种下一棵属于你的圣诞树。' }) %>
+<%- include('partials/nav', { user, currentPath }) %>
+
+<main class="auth-page">
+  <section class="auth-card">
+    <div class="auth-copy">
+      <a class="back-link" href="/">← 回到首页</a>
+      <div class="eyebrow"><span class="eyebrow-line"></span> <%= mode === 'login' ? 'WELCOME BACK' : 'A NEW LITTLE TREE' %></div>
+      <h1 class="auth-title"><%= mode === 'login' ? '回到你的' : '种下一棵' %><span class="serif-em"><%= mode === 'login' ? '圣诞树' : '新的圣诞树' %></span></h1>
+      <p class="auth-lede">
+        <%= mode === 'login' ? '树还在原来的地方，祝福也还在安静地等你。' : '只需要一个昵称和密码。之后，所有祝福都会替你好好收着。' %>
+      </p>
+
+      <% if (error) { %>
+        <div class="form-alert" role="alert"><span>!</span><%= error %></div>
+      <% } %>
+
+      <form class="auth-form" method="post" action="<%= mode === 'login' ? '/login' : '/register' %>">
+        <label class="field">
+          <span class="field-label">你的昵称</span>
+          <input class="input" type="text" name="nickname" autocomplete="username" maxlength="20" required value="<%= values.nickname || '' %>" placeholder="例如：Yiban" />
+        </label>
+        <label class="field">
+          <span class="field-label">密码</span>
+          <input class="input" type="password" name="password" autocomplete="<%= mode === 'login' ? 'current-password' : 'new-password' %>" minlength="6" maxlength="128" required placeholder="至少 6 位" />
+        </label>
+        <% if (mode === 'register') { %>
+          <label class="field">
+            <span class="field-label">再输入一次密码</span>
+            <input class="input" type="password" name="confirm" autocomplete="new-password" minlength="6" maxlength="128" required placeholder="确认密码" />
+          </label>
+        <% } %>
+        <button class="button button-primary button-full button-large" type="submit">
+          <%= mode === 'login' ? '推门进去' : '种下我的树' %> <span>↗</span>
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        <%= mode === 'login' ? '还没有树？' : '已经有一棵了？' %>
+        <a href="<%= mode === 'login' ? '/register' : '/login' %>"><%= mode === 'login' ? '创建一个账号' : '回到登录' %></a>
+      </p>
+
+      <% if (mode === 'login') { %>
+        <div class="demo-hint">
+          <span class="demo-hint-label">LOCAL PREVIEW</span>
+          <span>想先看看解封后的样子？登录 <code>demo</code> / <code>demo1234</code></span>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="auth-art">
+      <div class="auth-art-glow" aria-hidden="true"></div>
+      <div class="auth-art-inner">
+        <span class="tiny-label">A TREE WAITING FOR ITS WISHES</span>
+        <%- treeArt({ count: 6, prefix: 'auth', theme: 'classic', className: 'auth-tree-art' }) %>
+        <div class="auth-art-caption">
+          <span>“每一句悄悄写下的话，<br />都会在圣诞夜被点亮。”</span>
+          <i>✦</i>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer', { user, pageScript: null }) %>

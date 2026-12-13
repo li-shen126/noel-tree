@@ -1,0 +1,21 @@
+services:
+  noel-tree:
+    build: .
+    container_name: noel-tree
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:4380:4380"
+    environment:
+      PORT: "4380"
+      DATA_DIR: /app/data
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://tree.yiban.win}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4380/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3

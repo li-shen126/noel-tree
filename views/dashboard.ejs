@@ -1,0 +1,98 @@
+<%- include('partials/head', { title, description: '管理你的圣诞树，分享给朋友，等圣诞夜解封。' }) %>
+<%- include('partials/nav', { user, currentPath }) %>
+
+<main class="dashboard-page">
+  <header class="dashboard-head">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> YOUR LITTLE FOREST</div>
+      <h1 class="page-title">我的<span class="serif-em">圣诞树</span></h1>
+      <p class="page-sub">把树养在这里，把想说的话交给它。等到圣诞夜，再一起打开。</p>
+    </div>
+    <div class="dashboard-count">
+      <strong><%= trees.length %></strong>
+      <span>棵树<br />正在过冬</span>
+    </div>
+  </header>
+
+  <% if (error) { %>
+    <div class="page-alert" role="alert"><span>!</span><%= error %></div>
+  <% } %>
+
+  <div class="dashboard-layout <%= trees.length ? 'has-trees' : '' %>">
+    <section class="forest-section">
+      <div class="section-heading-row">
+        <h2>你的树</h2>
+        <span class="tiny-label"><%= trees.length %> <%= trees.length === 1 ? 'TREE' : 'TREES' %> / SEALED UNTIL DEC 25</span>
+      </div>
+
+      <% if (trees.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-star">✦</div>
+          <h3>这里还没有树</h3>
+          <p>在右边种下第一棵吧。它会替你收好所有还没来得及说出口的话。</p>
+        </div>
+      <% } else { %>
+        <div class="tree-grid">
+          <% trees.forEach((tree) => { %>
+            <article class="my-tree-card">
+              <div class="my-tree-art">
+                <%- treeArt({ count: Math.min(tree.count, 12), theme: tree.theme, revealed: tree.revealed, prefix: `card-${tree.id}`, className: 'card-tree-art' }) %>
+                <span class="my-tree-status <%= tree.revealed ? 'is-open' : '' %>">
+                  <i></i><%= tree.revealed ? '已解封' : '封存中' %>
+                </span>
+              </div>
+              <div class="my-tree-body">
+                <span class="tiny-label">FOR <%= (tree.recipient || tree.title).toUpperCase() %></span>
+                <h3><a href="<%= tree.url %>"><%= tree.title %></a></h3>
+                <p class="my-tree-meta"><%= tree.count %> 份祝福 · <%= tree.revealed ? '圣诞夜已到' : tree.revealText %></p>
+                <div class="my-tree-actions">
+                  <a class="button button-primary button-small" href="<%= tree.url %>"><%= tree.revealed ? '打开祝福' : '查看树' %></a>
+                  <a class="icon-button" href="<%= tree.shareImage %>" download="noel-<%= tree.slug %>.png" aria-label="下载分享图" title="下载分享图">↓</a>
+                  <button class="icon-button" type="button" data-copy="<%= tree.shareUrl %>" aria-label="复制分享链接" title="复制分享链接">⧉</button>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <aside class="create-panel">
+      <div class="create-panel-head">
+        <span class="tiny-label">PLANT A NEW ONE</span>
+        <h2>种一棵新树</h2>
+        <p>给它一个名字，再选一种夜色。剩下的，交给圣诞。</p>
+      </div>
+      <form method="post" action="/trees" class="create-form">
+        <label class="field">
+          <span class="field-label">树的名字</span>
+          <input class="input" name="title" maxlength="40" minlength="2" required placeholder="例如：给 Yiban 的圣诞树" />
+        </label>
+        <label class="field">
+          <span class="field-label">写给谁 <small>（可选）</small></span>
+          <input class="input" name="recipient" maxlength="18" placeholder="留空就写你自己" />
+        </label>
+        <label class="field">
+          <span class="field-label">树下的那句话 <small>（可选）</small></span>
+          <textarea class="input textarea" name="greeting" maxlength="120" rows="2" placeholder="愿每一份悄悄写下的祝福，都在圣诞夜发光。"></textarea>
+        </label>
+        <fieldset class="theme-field">
+          <legend class="field-label">选择树色</legend>
+          <div class="theme-options">
+            <% Object.entries(themes).forEach(([key, theme], index) => { %>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="<%= key %>" <%= index === 0 ? 'checked' : '' %> />
+                <span class="theme-swatch theme-swatch-<%= key %>"></span>
+                <span><%= theme.name %></span>
+              </label>
+            <% }) %>
+          </div>
+        </fieldset>
+        <button class="button button-primary button-full" type="submit">种下这棵树 <span>↗</span></button>
+        <p class="form-footnote">种下后会自动生成一张可以分享的图片。</p>
+      </form>
+    </aside>
+  </div>
+</main>
+
+<%- include('partials/footer', { user, pageScript: null, toast: created ? '新树已经种好了。' : welcome ? '欢迎回来，树一直在等你。' : null }) %>

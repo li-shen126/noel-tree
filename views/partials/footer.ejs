@@ -1,0 +1,22 @@
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-star">✦</span>
+        <span>Noël · 把祝福留在树下</span>
+      </div>
+      <p class="footer-note">所有祝福在圣诞夜之前保持封存，只有树的主人会在 12 月 25 日读到。</p>
+      <div class="footer-links">
+        <a href="/">首页</a>
+        <a href="/t/demo">示例树</a>
+        <% if (user) { %><a href="/dashboard">我的树</a><% } else { %><a href="/register">创建账号</a><% } %>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" data-toast="<%= typeof toast !== 'undefined' && toast ? toast : '' %>"></div>
+  <script src="/js/site.js" defer></script>
+  <% if (typeof pageScript !== 'undefined' && pageScript) { %>
+    <script src="<%= pageScript %>" defer></script>
+  <% } %>
+</body>
+</html>

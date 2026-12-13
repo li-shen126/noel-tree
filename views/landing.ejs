@@ -1,0 +1,122 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/nav', { user, currentPath }) %>
+
+<main class="landing">
+  <section class="landing-hero">
+    <div class="hero-copy">
+      <div class="eyebrow reveal-up"><span class="eyebrow-line"></span> SEALED UNTIL CHRISTMAS</div>
+      <h1 class="display-title reveal-up delay-1">
+        把想说的话，<br />
+        挂在一棵<span class="serif-em">只属于你</span>的<br />
+        圣诞树上。
+      </h1>
+      <p class="lede reveal-up delay-2">
+        创建你的圣诞树，把链接或分享图送给朋友。他们写下的每一句祝福，都会变成树上的小小光点，
+        在圣诞夜之前，谁也不许偷看。
+      </p>
+      <div class="hero-actions reveal-up delay-3">
+        <% if (user) { %>
+          <a href="/dashboard" class="button button-primary button-large">回到我的树 <span>↗</span></a>
+        <% } else { %>
+          <a href="/register" class="button button-primary button-large">种下我的圣诞树 <span>↗</span></a>
+        <% } %>
+        <a href="/t/demo" class="button button-ghost button-large">看看示例</a>
+      </div>
+      <div class="hero-meta reveal-up delay-4">
+        <span><i class="meta-dot"></i> 昵称 + 密码即可注册</span>
+        <span><i class="meta-dot"></i> 12 月 25 日 00:00 解封</span>
+        <span><i class="meta-dot"></i> 只有树主人能读</span>
+      </div>
+    </div>
+
+    <div class="hero-art reveal-scale delay-2">
+      <div class="art-orbit art-orbit-one" aria-hidden="true"></div>
+      <div class="art-orbit art-orbit-two" aria-hidden="true"></div>
+      <div class="tree-preview-card">
+        <div class="tree-preview-head">
+          <span class="tiny-label">A TREE FOR YIBAN</span>
+          <span class="sealed-pill"><span class="sealed-dot"></span>封存中</span>
+        </div>
+        <div class="tree-preview-stage">
+          <%- previewTree %>
+        </div>
+        <div class="tree-preview-foot">
+          <div>
+            <p class="tiny-label">SEALED WISHES</p>
+            <strong>06 <span>份祝福正在树下安睡</span></strong>
+          </div>
+          <span class="round-arrow">↗</span>
+        </div>
+      </div>
+      <div class="floating-note note-left">
+        <span class="note-icon">✧</span>
+        <span>“今年也要<br />好好吃饭。”</span>
+      </div>
+      <div class="floating-note note-right">
+        <span class="note-icon">✧</span>
+        <span>“谢谢你<br />一直都在。”</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="marquee-strip" aria-label="圣诞树关键词">
+    <div class="marquee-track">
+      <span>CREATE A TREE</span><i>✦</i><span>SHARE A WISH</span><i>✦</i><span>SEALED UNTIL CHRISTMAS</span><i>✦</i><span>ONLY THE OWNER READS</span><i>✦</i>
+      <span>CREATE A TREE</span><i>✦</i><span>SHARE A WISH</span><i>✦</i><span>SEALED UNTIL CHRISTMAS</span><i>✦</i><span>ONLY THE OWNER READS</span><i>✦</i>
+    </div>
+  </section>
+
+  <section class="how-section">
+    <div class="section-intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> HOW IT WORKS</div>
+      <h2 class="section-title">一棵树，<span class="serif-em">三种温柔</span></h2>
+      <p>不需要复杂的流程。种树，分享，然后一起等圣诞夜。</p>
+    </div>
+    <div class="how-grid">
+      <article class="how-card">
+        <span class="how-index">01</span>
+        <div class="how-icon">⌁</div>
+        <h3>种下你的树</h3>
+        <p>注册一个只有昵称和密码的账号，给树取一个名字，选一种属于你的夜色。</p>
+        <span class="how-tag">CREATE</span>
+      </article>
+      <article class="how-card">
+        <span class="how-index">02</span>
+        <div class="how-icon">↗</div>
+        <h3>把树分享出去</h3>
+        <p>生成一张带二维码的分享图，或者直接复制链接。朋友不用注册，就能在树下留言。</p>
+        <span class="how-tag">SHARE</span>
+      </article>
+      <article class="how-card">
+        <span class="how-index">03</span>
+        <div class="how-icon">✦</div>
+        <h3>在圣诞夜解封</h3>
+        <p>所有祝福在此之前保持封存。12 月 25 日零点，只有树的主人可以一封封读给自己听。</p>
+        <span class="how-tag">REVEAL</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="manifesto">
+    <div class="manifesto-mark" aria-hidden="true">“</div>
+    <p>
+      有些话不适合在聊天框里说。<br />
+      它们适合被写下来，挂在一棵树下，<br />
+      等一场雪，等一个夜晚，再被轻轻读到。
+    </p>
+    <div class="manifesto-rule"></div>
+    <span>FOR THE QUIET THINGS WE NEVER SAY OUT LOUD</span>
+  </section>
+
+  <section class="final-cta">
+    <div class="cta-glow" aria-hidden="true"></div>
+    <div class="cta-copy">
+      <span class="eyebrow"><span class="eyebrow-line"></span> ONE MORE LIGHT</span>
+      <h2 class="section-title">今年，留一棵树给<span class="serif-em">想说的话</span>。</h2>
+      <p>它会安静地站在这里，替你收好每一份心意。</p>
+    </div>
+    <a class="button button-primary button-large" href="<%= user ? '/dashboard' : '/register' %>"><%= user ? '回到我的树' : '创建我的圣诞树' %> <span>↗</span></a>
+  </section>
+</main>
+
+<%- include('partials/footer', { user, pageScript: null }) %>

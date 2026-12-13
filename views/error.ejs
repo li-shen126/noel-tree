@@ -1,0 +1,13 @@
+<%- include('partials/head', { title, description: message }) %>
+<%- include('partials/nav', { user, currentPath }) %>
+
+<main class="error-page">
+  <div class="error-star">✦</div>
+  <span class="tiny-label">A LOST LITTLE LIGHT</span>
+  <div class="error-code"><%= code %></div>
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+  <a class="button button-primary" href="/">回到首页 <span>↗</span></a>
+</main>
+
+<%- include('partials/footer', { user, pageScript: null }) %>

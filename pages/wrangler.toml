@@ -1,0 +1,6 @@
+name = "noel-tree"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[vars]
+ORIGIN = "https://tree-origin.0110330.xyz"

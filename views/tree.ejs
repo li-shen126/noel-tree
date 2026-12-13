@@ -1,0 +1,210 @@
+<%- include('partials/head', { title: tree.title, description: `为 ${tree.recipient} 种下的一棵圣诞树。在圣诞夜之前，所有祝福都会被好好封存。` }) %>
+<%- include('partials/nav', { user, currentPath }) %>
+
+<main class="tree-page">
+  <div class="tree-page-top">
+    <a class="back-link" href="<%= owner ? '/dashboard' : '/' %>"><%= owner ? '← 回到我的森林' : '← 回到首页' %></a>
+    <span class="tree-page-tag">TREE NO. <%= tree.slug.toUpperCase() %></span>
+  </div>
+
+  <% if (error) { %>
+    <div class="page-alert" role="alert"><span>!</span><%= error %></div>
+  <% } %>
+
+  <section class="tree-hero">
+    <div class="tree-stage-card">
+      <div class="tree-stage-head">
+        <div>
+          <span class="tiny-label">A SHARED LITTLE TREE</span>
+          <strong>为 <%= tree.recipient %> 而种</strong>
+        </div>
+        <span class="sealed-pill <%= revealed ? 'is-open' : '' %>"><span class="sealed-dot"></span><%= revealed ? '已解封' : '封存中' %></span>
+      </div>
+
+      <div class="tree-stage">
+        <div class="stage-orbit" aria-hidden="true"></div>
+        <div class="stage-orbit stage-orbit-two" aria-hidden="true"></div>
+        <span class="stage-star stage-star-one" aria-hidden="true">✦</span>
+        <span class="stage-star stage-star-two" aria-hidden="true">✧</span>
+        <span class="stage-star stage-star-three" aria-hidden="true">✦</span>
+        <%- treeArt({ count, theme: tree.theme, revealed, interactive: canRead, prefix: 'page' }) %>
+      </div>
+
+      <div class="tree-stage-foot">
+        <div class="wish-counter">
+          <strong><%= String(count).padStart(2, '0') %></strong>
+          <span>份祝福<br /><%= revealed ? '已经解封' : '正在树下安睡' %></span>
+        </div>
+        <div class="tree-stage-note">
+          <span class="tiny-label"><%= revealed ? 'REVEALED' : 'SEALED' %></span>
+          <p><%= revealed ? '只有树主人能读到这些话。' : '每一颗小灯，都是一句还没说出口的话。' %></p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tree-info-panel">
+      <div class="tree-info-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> A TREE FOR <%= tree.recipient.toUpperCase() %></div>
+        <h1 class="tree-title"><%= tree.title %></h1>
+        <p class="tree-greeting"><%= tree.greeting || '愿每一份悄悄写下的祝福，都在圣诞夜发光。' %></p>
+        <div class="tree-owner-line">
+          <span class="owner-avatar"><%= tree.recipient.slice(0, 1) %></span>
+          <span><% if (owner) { %>由 <strong><%= user.nickname %></strong> 守护<% } else { %>写 给 <strong><%= tree.recipient %></strong><% } %> · 种于 <%= formatDate(tree.createdAt) %></span>
+        </div>
+      </div>
+
+      <% if (!revealed) { %>
+        <div class="countdown-card" data-countdown data-target="<%= tree.revealAt %>">
+          <div class="countdown-head">
+            <span class="tiny-label">UNSEALING IN</span>
+            <span class="countdown-live"><i></i> 封存中</span>
+          </div>
+          <div class="countdown-units">
+            <div><strong data-days><%= countdown.days %></strong><span>天</span></div>
+            <b>:</b>
+            <div><strong data-hours><%= String(countdown.hours).padStart(2, '0') %></strong><span>时</span></div>
+            <b>:</b>
+            <div><strong data-minutes><%= String(countdown.minutes).padStart(2, '0') %></strong><span>分</span></div>
+            <b>:</b>
+            <div><strong data-seconds><%= String(countdown.seconds).padStart(2, '0') %></strong><span>秒</span></div>
+          </div>
+          <p><%= revealText %> 解封 · 仅树主人可见</p>
+        </div>
+      <% } else { %>
+        <div class="unsealed-card">
+          <span class="unsealed-mark">✦</span>
+          <div>
+            <span class="tiny-label">THE NIGHT HAS COME</span>
+            <h2>祝福已经解封</h2>
+            <p><%= canRead ? '这些是朋友留给你的话。慢慢读，不着急。' : '这些话只属于树的主人。谢谢你也来树下走过。' %></p>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (owner && !revealed) { %>
+        <div class="owner-note">
+          <span class="owner-note-icon">◌</span>
+          <p>你是这棵树的主人。已有 <strong><%= count %></strong> 份祝福被好好封存，<br />但内容要等到圣诞夜才能打开。</p>
+        </div>
+      <% } %>
+
+      <div class="tree-actions" data-share-url="<%= shareUrl %>" data-share-title="<%= tree.title %>" data-share-image="<%= shareImage %>">
+        <% if (canPost) { %>
+          <button class="button button-primary button-large" type="button" data-open-wish>挂一份祝福 <span>✧</span></button>
+        <% } else { %>
+          <a class="button button-primary button-large" href="<%= shareImage %>" target="_blank" rel="noreferrer">收下这张分享图 <span>↗</span></a>
+        <% } %>
+        <button class="button button-ghost" type="button" data-copy="<%= shareUrl %>">复制树链接</button>
+        <a class="button button-ghost" href="<%= shareImage %>" download="noel-<%= tree.slug %>.png">保存分享图</a>
+        <button class="icon-button share-native" type="button" data-share-native aria-label="分享这棵树" title="分享">↗</button>
+      </div>
+
+      <% if (!canPost) { %>
+        <p class="closed-note">投递已经结束。这棵树会安静地留在原地，等主人回来读。</p>
+      <% } %>
+    </aside>
+  </section>
+
+  <% if (canRead && messages.length > 0) { %>
+    <section class="revealed-wishes" id="revealed-wishes">
+      <div class="revealed-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> THE LETTERS UNDER THE TREE</div>
+          <h2 class="section-title">写给<%= tree.recipient %>的<span class="serif-em">悄悄话</span></h2>
+        </div>
+        <span class="tiny-label"><%= messages.length %> LETTERS / OPENED</span>
+      </div>
+      <div class="wish-grid">
+        <% messages.forEach((message, index) => { %>
+          <article class="wish-card" id="wish-<%= message.id %>" data-message-card data-index="<%= index %>">
+            <div class="wish-card-top">
+              <span class="wish-number"><%= String(index + 1).padStart(2, '0') %></span>
+              <span class="wish-date"><%= formatDate(message.createdAt) %></span>
+            </div>
+            <blockquote><%= message.content %></blockquote>
+            <div class="wish-from">
+              <span class="wish-from-line"></span>
+              <span>来自 <strong><%= message.name %></strong></span>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+  <% } else if (revealed && !canRead) { %>
+    <section class="private-reveal">
+      <div class="private-lock">✦</div>
+      <span class="tiny-label">A PRIVATE LITTLE SECRET</span>
+      <h2>祝福已经解封，但只属于树的主人。</h2>
+      <p>如果你也想收一树这样的话，可以种一棵自己的圣诞树，把链接送给想听你说话的人。</p>
+      <a class="button button-ghost" href="<%= user ? '/dashboard' : '/register' %>"><%= user ? '回到我的树' : '种一棵自己的树' %> <span>↗</span></a>
+    </section>
+  <% } else if (revealed && owner && canRead && messages.length === 0) { %>
+    <section class="private-reveal">
+      <div class="private-lock">◌</div>
+      <span class="tiny-label">A QUIET NIGHT</span>
+      <h2>这棵树今年没有收到留言。</h2>
+      <p>没关系，它还是完整地过了一个冬天。</p>
+    </section>
+  <% } %>
+
+  <% if (!owner && !revealed) { %>
+    <section class="private-reveal sealed-public">
+      <div class="private-lock">✦</div>
+      <span class="tiny-label">SEALED UNDER THE SNOW</span>
+      <h2>给<%= tree.recipient %>的话，还在雪下。</h2>
+      <p>每一句都被系在树枝上，12 月 25 日零点才会被树的主人读到。你也可以留下一句，然后安静地等。</p>
+      <% if (canPost) { %>
+        <button class="button button-ghost" type="button" data-open-wish>我也挂一份祝福 <span>✧</span></button>
+      <% } else { %>
+        <a class="button button-ghost" href="/register">种一棵自己的树 <span>↗</span></a>
+      <% } %>
+    </section>
+  <% } %>
+
+  <% if (owner && !revealed) { %>
+    <section class="sealed-note-section">
+      <div class="sealed-note-card">
+        <span class="sealed-note-mark">✧</span>
+        <div>
+          <span class="tiny-label">KEPT UNDER THE SNOW</span>
+          <h2>有些话，值得等到圣诞夜。</h2>
+          <p>把这棵树的链接分享出去，让更多朋友把想说的话挂在树上。内容对所有人——包括你——都会封存到 12 月 25 日 00:00。</p>
+        </div>
+        <button class="button button-ghost" type="button" data-copy="<%= shareUrl %>">复制链接</button>
+      </div>
+    </section>
+  <% } %>
+</main>
+
+<% if (canPost) { %>
+  <div class="modal" id="wish-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-wish></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title">
+      <button class="modal-close" type="button" data-close-wish aria-label="关闭">×</button>
+      <div class="modal-head">
+        <div class="eyebrow"><span class="eyebrow-line"></span> LEAVE A LITTLE LIGHT</div>
+        <h2 id="wish-modal-title">给这棵树，<span class="serif-em">挂一份祝福</span></h2>
+        <p>写下你想说的话。它会被封存起来，直到圣诞夜，只被树的主人读到。</p>
+      </div>
+      <form method="post" action="/t/<%= tree.slug %>/messages" class="wish-form" id="wish-form">
+        <label class="field">
+          <span class="field-label">怎么称呼你</span>
+          <input class="input" type="text" name="name" maxlength="20" required placeholder="你的昵称" data-wish-name />
+        </label>
+        <label class="field">
+          <span class="field-label">想对 <%= tree.recipient %> 说</span>
+          <textarea class="input textarea wish-textarea" name="content" maxlength="300" minlength="2" rows="6" required placeholder="写下一句只有圣诞夜才会被读到的话…" data-wish-content></textarea>
+          <span class="field-counter"><span data-wish-count>0</span> / 300</span>
+        </label>
+        <div class="modal-note"><span>✦</span> 你的话不会立刻出现，也不会被其他人看到。</div>
+        <button class="button button-primary button-full button-large" type="submit">把祝福挂上去 <span>✧</span></button>
+      </form>
+    </div>
+  </div>
+<% } %>
+
+<%- include('partials/footer', {
+  user,
+  pageScript: '/js/tree.js',
+  toast: sent ? '祝福已经挂好了，会在圣诞夜被读到。' : null,
+}) %>
