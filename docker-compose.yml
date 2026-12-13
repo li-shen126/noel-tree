@@ -9,7 +9,7 @@ services:
     environment:
       PORT: "4380"
       DATA_DIR: /app/data
-      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://tree.yiban.win}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
       TZ: Asia/Shanghai
     volumes:
       - ./data:/app/data

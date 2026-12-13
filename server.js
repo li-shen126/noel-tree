@@ -70,7 +70,10 @@ function uniqueSlug() {
 function baseUrl(req) {
   const configured = String(process.env.PUBLIC_BASE_URL || '').replace(/\/+$/, '')
   if (configured) return configured
-  return `${req.protocol}://${req.get('host')}`
+  const forwarded = String(req.get('x-forwarded-host') || '').split(',')[0].trim()
+  const rawHost = forwarded || req.get('host') || 'localhost:4380'
+  const host = /^[a-z0-9.-]+(?::\d+)?$/i.test(rawHost) ? rawHost : 'localhost:4380'
+  return `${req.protocol}://${host}`
 }
 
 function treeUrl(req, tree) {
