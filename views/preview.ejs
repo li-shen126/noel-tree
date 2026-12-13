@@ -1,0 +1,80 @@
+<%- include('partials/head', { title, description, previewMode: true }) %>
+
+<header class="site-nav preview-nav">
+  <a class="brand" href="/preview" aria-label="Noël 本地档案">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M16 3.5 18.7 13l9.3 3-9.3 3L16 28.5 13.3 19l-9.3-3 9.3-3L16 3.5Z" stroke="currentColor" stroke-width="1.1" />
+      </svg>
+    </span>
+    <span class="brand-copy"><strong>Noël</strong><small>local archive</small></span>
+  </a>
+  <span class="preview-pill">LOCAL READ-ONLY</span>
+  <span class="preview-address">127.0.0.1 · no public access</span>
+</header>
+
+<main class="preview-page">
+  <div class="preview-top">
+    <a class="back-link" href="/preview">← 本地档案室</a>
+    <span class="preview-kicker">SNAPSHOT · NO WRITES</span>
+  </div>
+
+  <section class="preview-intro">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> THE QUIET ARCHIVE</div>
+      <h1 class="preview-title">别人的<span class="serif-em">圣诞树</span></h1>
+      <p class="preview-lede">
+        这是一份只在本机打开的档案。所有留言，包括还在封存中的部分，都可以在这里读到。
+        页面不会修改数据库，也不要把它暴露到公网。
+      </p>
+    </div>
+    <div class="preview-counter">
+      <strong><%= String(trees.length).padStart(2, '0') %></strong>
+      <span>TREES IN SNAPSHOT</span>
+    </div>
+  </section>
+
+  <div class="preview-warning">
+    <span class="preview-warning-star">✦</span>
+    <span><strong>只读视图</strong> · 不连接生产写入 · Docker 端口只绑定 <code>127.0.0.1</code></span>
+  </div>
+
+  <% if (trees.length > 0) { %>
+    <section class="preview-list" aria-label="所有圣诞树">
+      <% trees.forEach((tree, index) => { %>
+        <article class="preview-card">
+          <a class="preview-card-art" href="/preview/t/<%= tree.slug %>" aria-label="查看 <%= tree.title %>">
+            <%- treeArt({ count: tree.count, theme: tree.theme, revealed: tree.revealed, prefix: `preview-${tree.slug}`, className: 'preview-card-tree' }) %>
+            <span class="preview-card-glow" aria-hidden="true"></span>
+          </a>
+          <div class="preview-card-body">
+            <div class="preview-card-top">
+              <span class="preview-card-index"><%= String(index + 1).padStart(2, '0') %></span>
+              <span class="preview-status <%= tree.revealed ? 'is-open' : 'is-sealed' %>">
+                <%= tree.revealed ? '已解封' : '封存中 · 本地可读' %>
+              </span>
+            </div>
+            <h2><a href="/preview/t/<%= tree.slug %>"><%= tree.title %></a></h2>
+            <p class="preview-by">树主 <strong><%= tree.ownerName %></strong> · 种于 <%= tree.createdText %></p>
+            <div class="preview-card-foot">
+              <span><strong><%= tree.count %></strong> 份留言</span>
+              <span><%= tree.revealText %></span>
+            </div>
+            <a class="preview-open" href="/preview/t/<%= tree.slug %>">打开档案 <span>↗</span></a>
+          </div>
+        </article>
+      <% }) %>
+    </section>
+  <% } else { %>
+    <section class="preview-empty">
+      <div class="empty-star">✦</div>
+      <h2>这份快照里还没有树。</h2>
+      <p>先把生产数据复制到 <code>preview-data/db.json</code>，再刷新本页。</p>
+    </section>
+  <% } %>
+</main>
+
+<footer class="preview-footer">
+  <span>✦ Noël · local archive</span>
+  <span>只读快照 · 不写入 · 不广播</span>
+</footer>

@@ -32,6 +32,7 @@ import { makeShareCard } from './lib/share-card.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)))
 const PORT = Number(process.env.PORT) || 4380
+const PREVIEW_MODE = process.env.NOEL_PREVIEW === '1'
 const app = express()
 const attempts = new Map()
 
@@ -136,6 +137,37 @@ function dashboardTrees(req) {
     }))
 }
 
+function previewTrees() {
+  return data.trees
+    .map((tree) => {
+      const owner = findUserById(tree.userId)
+      return {
+        ...tree,
+        ownerName: owner ? owner.nickname : '未知',
+        count: messageCount(tree.id),
+        revealed: isRevealed(tree),
+        createdText: formatDate(tree.createdAt),
+        revealText: formatReveal(tree.revealAt),
+      }
+    })
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+}
+
+function previewTreeView(tree) {
+  const owner = findUserById(tree.userId)
+  const messages = messagesFor(tree.id)
+  return {
+    tree,
+    ownerName: owner ? owner.nickname : '未知',
+    messages,
+    count: messages.length,
+    revealed: isRevealed(tree),
+    createdText: formatDate(tree.createdAt),
+    revealText: formatReveal(tree.revealAt),
+    theme: THEMES[tree.theme] ?? THEMES.classic,
+  }
+}
+
 app.use((req, res, next) => {
   req.cookies = parseCookies(req.headers.cookie)
   const session = findSession(req.cookies[SESSION_COOKIE])
@@ -145,6 +177,14 @@ app.use((req, res, next) => {
   res.locals.year = new Date().getFullYear()
   res.locals.siteName = 'Noël'
   res.locals.assetVersion = '1'
+  res.locals.previewMode = PREVIEW_MODE
+  next()
+})
+
+app.use((req, res, next) => {
+  if (PREVIEW_MODE && !['GET', 'HEAD'].includes(req.method)) {
+    return res.status(403).type('text/plain').send('Local preview is read-only.')
+  }
   next()
 })
 
@@ -171,7 +211,30 @@ function setSession(res, token) {
   res.setHeader('Set-Cookie', sessionCookie(token))
 }
 
+app.get('/preview', (req, res) => {
+  if (!PREVIEW_MODE) return res.status(404).send('Not found')
+  return render(res, 'preview', {
+    title: '本地只读档案',
+    description: '圣诞树祝福的本地只读预览，不连接公网，也不写入生产数据。',
+    trees: previewTrees(),
+    previewMode: true,
+  })
+})
+
+app.get('/preview/t/:slug', (req, res, next) => {
+  if (!PREVIEW_MODE) return next()
+  const tree = getTree(req.params.slug)
+  if (!tree) return res.status(404).send('Tree not found')
+  return render(res, 'preview-tree', {
+    title: `本地预览 · ${tree.title}`,
+    description: '只在本机打开的圣诞树留言档案。',
+    ...previewTreeView(tree),
+    previewMode: true,
+  })
+})
+
 app.get('/', (req, res) => {
+  if (PREVIEW_MODE) return res.redirect('/preview')
   const recentTrees = data.trees
     .filter((tree) => tree.slug !== 'demo')
     .slice(-3)

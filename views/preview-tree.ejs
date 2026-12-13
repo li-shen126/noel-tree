@@ -1,0 +1,97 @@
+<%- include('partials/head', { title, description, previewMode: true }) %>
+
+<header class="site-nav preview-nav">
+  <a class="brand" href="/preview" aria-label="Noël 本地档案">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M16 3.5 18.7 13l9.3 3-9.3 3L16 28.5 13.3 19l-9.3-3 9.3-3L16 3.5Z" stroke="currentColor" stroke-width="1.1" />
+      </svg>
+    </span>
+    <span class="brand-copy"><strong>Noël</strong><small>local archive</small></span>
+  </a>
+  <span class="preview-pill">LOCAL READ-ONLY</span>
+  <span class="preview-address">127.0.0.1 · no public access</span>
+</header>
+
+<main class="preview-page preview-detail">
+  <div class="preview-top">
+    <a class="back-link" href="/preview">← 返回本地档案室</a>
+    <span class="preview-kicker">TREE NO. <%= tree.slug.toUpperCase() %></span>
+  </div>
+
+  <section class="preview-hero">
+    <div class="preview-hero-art">
+      <div class="preview-art-frame">
+        <%- treeArt({ count, theme: tree.theme, revealed, prefix: `preview-${tree.slug}`, className: 'preview-hero-tree' }) %>
+      </div>
+    </div>
+
+    <div class="preview-hero-copy">
+      <div class="preview-hero-badges">
+        <span class="preview-pill">LOCAL READ-ONLY</span>
+        <span class="preview-status <%= revealed ? 'is-open' : 'is-sealed' %>">
+          <%= revealed ? '已解封' : '封存中 · 本地强制读取' %>
+        </span>
+      </div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> A TREE FOR <%= tree.recipient %></div>
+      <h1 class="tree-title"><%= tree.title %></h1>
+      <p class="tree-greeting"><%= tree.greeting %></p>
+      <div class="tree-owner-line">
+        <span class="owner-avatar"><%= ownerName.slice(0, 1) %></span>
+        <span>由 <strong><%= ownerName %></strong> 守护 · 种于 <%= createdText %></span>
+      </div>
+
+      <div class="preview-note">
+        <span class="preview-note-star">✦</span>
+        <div>
+          <strong><%= revealed ? '这棵树已经解封。' : '这些内容还在封存期。' %></strong>
+          <p>这是本地只读档案，已绕过生产环境的封存限制，仅用于查看；不会修改任何数据。</p>
+        </div>
+      </div>
+
+      <div class="preview-detail-count">
+        <strong><%= String(count).padStart(2, '0') %></strong>
+        <span>份留言 · 全部可见</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="revealed-wishes preview-wishes">
+    <div class="revealed-head">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> THE LETTERS UNDER THE TREE</div>
+        <h2 class="section-title">写给<%= tree.recipient %>的<span class="serif-em">悄悄话</span></h2>
+      </div>
+      <span class="tiny-label"><%= count %> LETTERS / LOCAL</span>
+    </div>
+
+    <% if (messages.length > 0) { %>
+      <div class="wish-grid">
+        <% messages.forEach((message, index) => { %>
+          <article class="wish-card" data-message-card data-index="<%= index %>">
+            <div class="wish-card-top">
+              <span class="wish-number"><%= String(index + 1).padStart(2, '0') %></span>
+              <span class="wish-date"><%= formatDate(message.createdAt) %></span>
+            </div>
+            <blockquote><%= message.content %></blockquote>
+            <div class="wish-from">
+              <span class="wish-from-line"></span>
+              <span>来自 <strong><%= message.name %></strong></span>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="preview-empty">
+        <div class="empty-star">◌</div>
+        <h2>这棵树还没有收到留言。</h2>
+        <p>安静地空着，也算一种圣诞。</p>
+      </div>
+    <% } %>
+  </section>
+</main>
+
+<footer class="preview-footer">
+  <span>✦ Noël · local archive</span>
+  <span>只读快照 · 不写入 · 不广播</span>
+</footer>

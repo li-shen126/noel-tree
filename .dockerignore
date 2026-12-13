@@ -1,9 +1,12 @@
 node_modules
 data
+preview-data
 preview-*.png
 *.log
 .git
 .gitignore
 README.md
 DEPLOY.md
+PREVIEW.md
 pages
+pages-proxy

@@ -1,0 +1,33 @@
+services:
+  noel-preview:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: noel-tree-preview:local
+    container_name: noel-tree-preview
+    restart: "no"
+    init: true
+    user: "node"
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      # Loopback only: not reachable from the LAN or the internet.
+      - "127.0.0.1:4385:4380"
+    environment:
+      PORT: "4380"
+      DATA_DIR: /seed
+      NODE_ENV: production
+      NOEL_PREVIEW: "1"
+      TZ: Asia/Shanghai
+    volumes:
+      - ./preview-data:/seed:ro
+    command: ["node", "server.js"]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4380/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
