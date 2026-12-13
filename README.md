@@ -22,16 +22,16 @@ npm start
 
 > 端口默认是 `4380`，因为本机 `4310` 被 QQ 占用。需要换端口时使用 `$env:PORT=4390; npm start`。
 
-## 本地只读 Docker 预览
+## 本地 / 局域网只读 Docker 预览
 
-如果只想在本机查看**别人树里的全部留言**（包括尚未解封的），用独立的只读快照容器：
+如果想查看**别人树里的全部留言**（包括尚未解封的），用独立的只读快照容器：
 
 ```powershell
 .\scripts\pull-preview-data.ps1
 docker compose -f docker-compose.preview.yml up -d --build
 ```
 
-打开 **http://127.0.0.1:4385/preview** 。详细说明、只读保证和停止方式见 [PREVIEW.md](./PREVIEW.md)。
+电脑本机打开 **http://127.0.0.1:4385/preview**；Docker 跑在飞牛 NAS 上时，从同一 Wi-Fi 打开 **http://192.168.0.12:4385/preview**。详细说明、只读保证和停止方式见 [PREVIEW.md](./PREVIEW.md)。
 
 ## 它是怎么运作的
 

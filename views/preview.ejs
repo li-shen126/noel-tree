@@ -10,7 +10,7 @@
     <span class="brand-copy"><strong>Noël</strong><small>local archive</small></span>
   </a>
   <span class="preview-pill">LOCAL READ-ONLY</span>
-  <span class="preview-address">127.0.0.1 · no public access</span>
+  <span class="preview-address">LAN / LOOPBACK ONLY</span>
 </header>
 
 <main class="preview-page">
@@ -24,7 +24,7 @@
       <div class="eyebrow"><span class="eyebrow-line"></span> THE QUIET ARCHIVE</div>
       <h1 class="preview-title">别人的<span class="serif-em">圣诞树</span></h1>
       <p class="preview-lede">
-        这是一份只在本机打开的档案。所有留言，包括还在封存中的部分，都可以在这里读到。
+        这是一份只在家庭网络里打开的档案。所有留言，包括还在封存中的部分，都可以在这里读到。
         页面不会修改数据库，也不要把它暴露到公网。
       </p>
     </div>
@@ -36,7 +36,7 @@
 
   <div class="preview-warning">
     <span class="preview-warning-star">✦</span>
-    <span><strong>只读视图</strong> · 不连接生产写入 · Docker 端口只绑定 <code>127.0.0.1</code></span>
+    <span><strong>只读视图</strong> · 不连接生产写入 · Docker 端口只在局域网或本机监听</span>
   </div>
 
   <% if (trees.length > 0) { %>

@@ -1,6 +1,6 @@
-# 本地只读预览
+# 本地 / 局域网只读预览
 
-这个模式只做一件事：在**本机**查看生产快照里所有树的留言，包括尚未解封的内容。
+这个模式只做一件事：在**本机或家庭局域网**查看生产快照里所有树的留言，包括尚未解封的内容。
 
 它不会连接生产写入，不会修改快照，也不会暴露到公网。
 
@@ -30,13 +30,24 @@ docker compose -f docker-compose.preview.yml up -d --build
 
 打开：
 
-**http://127.0.0.1:4385/preview**
+**http://127.0.0.1:4385/preview**（Docker 在电脑上）
 
-这是本地档案室，列出快照里的所有树。点进任意一棵，可以看到全部留言；封存中的树也会显示内容，因为这是本地只读档案，不是公开站点。
+**http://192.168.0.12:4385/preview**（Docker 在飞牛 NAS 上，从同一 Wi-Fi 的电脑/手机打开）
+
+Docker 界面里容器后面的端口链接也可以直接点；根路径 `/` 会自动跳到 `/preview`。
+
+> 飞牛 Docker 列表里的 **`noel-tree` 是线上生产容器**，它只监听 NAS 的 `127.0.0.1:4380`，给 Cloudflare Tunnel 用；点它的链接打不开是正常的。要看成预览，请点 **`noel-preview`** 这个容器的链接。
+
+默认端口绑定是 `0.0.0.0:4385`，也就是**局域网可达**，这样 Docker 界面的链接才能从另一台设备打开；它没有 Cloudflare Tunnel、DNS 或路由器端口转发，所以公网仍然访问不到。只想让本机访问时：
+
+```powershell
+$env:PREVIEW_BIND = "127.0.0.1"
+docker compose -f docker-compose.preview.yml up -d --build
+```
 
 ## 3. 只读保证
 
-- 端口绑定为 `127.0.0.1:4385`：只有本机能访问，局域网和其他设备都访问不到。
+- 默认端口绑定为 `0.0.0.0:4385`：同一局域网可访问，公网不可访问；设置 `PREVIEW_BIND=127.0.0.1` 后只有本机能访问。
 - 容器以 `node` 用户运行，根文件系统 `read_only`。
 - 快照以 `:ro` 只读挂载到 `/seed`。
 - 服务端拒绝所有非 `GET/HEAD` 请求，返回 `403 Local preview is read-only.`
@@ -58,6 +69,6 @@ docker compose -f docker-compose.preview.yml restart
 
 ## 5. 不要做的事
 
-- 不要修改端口映射为 `0.0.0.0:4385:4380` 或把 4385 加到 Cloudflare Tunnel / Pages。
+- 不要把 4385 加到 Cloudflare Tunnel / Pages，也不要在路由器上做端口转发。
 - 不要把 `preview-data/` 提交到 GitHub。
 - 不要把预览页面截图或链接发到公开群聊；里面包含封存内容和用户信息。

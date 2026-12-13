@@ -12,8 +12,9 @@ services:
     tmpfs:
       - /tmp
     ports:
-      # Loopback only: not reachable from the LAN or the internet.
-      - "127.0.0.1:4385:4380"
+      # LAN-only by default so the Docker UI port link works from another device.
+      # Use PREVIEW_BIND=127.0.0.1 for this machine only.
+      - "${PREVIEW_BIND:-0.0.0.0}:4385:4380"
     environment:
       PORT: "4380"
       DATA_DIR: /seed
