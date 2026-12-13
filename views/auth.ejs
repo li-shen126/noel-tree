@@ -40,7 +40,7 @@
         <a href="<%= mode === 'login' ? '/register' : '/login' %>"><%= mode === 'login' ? '创建一个账号' : '回到登录' %></a>
       </p>
 
-      <% if (mode === 'login') { %>
+      <% if (mode === 'login' && process.env.NODE_ENV !== 'production') { %>
         <div class="demo-hint">
           <span class="demo-hint-label">LOCAL PREVIEW</span>
           <span>想先看看解封后的样子？登录 <code>demo</code> / <code>demo1234</code></span>
